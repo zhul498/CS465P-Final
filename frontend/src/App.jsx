@@ -7,6 +7,7 @@ import {
 } from './api';
 import Workouts from './template/Workouts';
 import Progress from './template/Progress';
+import './App.css';
 
 const App = function App() {
   const [page, setPage] = useState('workouts');

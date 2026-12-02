@@ -23,6 +23,23 @@ const Workouts = function Workouts({
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [sortOrder, setSortOrder] = useState('newest');
+
+  const searchText = searchTerm.trim().toLowerCase();
+
+  const visibleWorkouts = workouts
+    .filter((workout) =>
+      `${workout.name} ${workout.notes ?? ''}`
+        .toLowerCase()
+        .includes(searchText),
+    )
+    .sort((first, second) => {
+      const dateOrder = first.date.localeCompare(second.date);
+      const order = dateOrder || first.id - second.id;
+
+      return sortOrder === 'oldest' ? order : -order;
+    });
 
   const isBusy = isSaving || isDeleting;
   const submitLabel =
@@ -69,6 +86,7 @@ const Workouts = function Workouts({
 
   const openNewWorkout = function openNewWorkout() {
     closeForm();
+    setSearchTerm('');
     setShowForm(true);
   };
 
@@ -327,28 +345,69 @@ const Workouts = function Workouts({
 
       {workoutForm}
 
-      {workouts.length === 0 ? (
+      {workouts.length === 0 && (
         <p>No workouts yet. Start by adding your first workout.</p>
-      ) : (
-        <div>
-          {workouts.map((workout) => (
-            <article key={workout.id}>
-              <h3>
-                <button
-                  type="button"
-                  onClick={() => openWorkout(workout.id)}
-                  disabled={isBusy}
-                >
-                  {workout.name}
-                </button>
-              </h3>
+      )}
 
-              <time dateTime={workout.date}>{workout.date}</time>
+      {workouts.length > 0 && (
+        <>
+          <section aria-label="Workout filters">
+            <div>
+              <label htmlFor="workout-search">Search workouts</label>
 
-              <p>{workout.notes}</p>
-            </article>
-          ))}
-        </div>
+              <input
+                id="workout-search"
+                type="search"
+                placeholder="Search by name or notes"
+                value={searchTerm}
+                onChange={(event) => setSearchTerm(event.target.value)}
+                disabled={isBusy}
+              />
+            </div>
+
+            <div>
+              <label htmlFor="workout-sort">Sort by date</label>
+
+              <select
+                id="workout-sort"
+                value={sortOrder}
+                onChange={(event) => setSortOrder(event.target.value)}
+                disabled={isBusy}
+              >
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+              </select>
+            </div>
+          </section>
+
+          <p role="status">
+            Showing {visibleWorkouts.length} of {workouts.length} workouts.
+          </p>
+
+          {visibleWorkouts.length === 0 && (
+            <p>No workouts match your search.</p>
+          )}
+
+          <div>
+            {visibleWorkouts.map((workout) => (
+              <article key={workout.id}>
+                <h3>
+                  <button
+                    type="button"
+                    onClick={() => openWorkout(workout.id)}
+                    disabled={isBusy}
+                  >
+                    {workout.name}
+                  </button>
+                </h3>
+
+                <time dateTime={workout.date}>{workout.date}</time>
+
+                <p>{workout.notes}</p>
+              </article>
+            ))}
+          </div>
+        </>
       )}
     </main>
   );

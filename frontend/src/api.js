@@ -58,4 +58,15 @@ const deleteWorkout = function deleteWorkout(id) {
   });
 };
 
-export { getWorkouts, getWorkout, createWorkout, updateWorkout, deleteWorkout };
+const getExercises = function getExercises(signal) {
+  return request('/api/exercises', { signal });
+};
+
+export {
+  getWorkouts,
+  getWorkout,
+  getExercises,
+  createWorkout,
+  updateWorkout,
+  deleteWorkout,
+};
