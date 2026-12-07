@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { createSet, getWorkout, updateSet } from '../api';
+import { createSet, deleteSet, getWorkout, updateSet } from '../api';
 import Form from './Form';
 import WorkoutForm from './WorkoutForm';
 
@@ -15,6 +15,7 @@ const WorkoutDetails = function WorkoutDetails({
 
   const [action, setAction] = useState(null);
   const [editingSet, setEditingSet] = useState(null);
+  const [setToDelete, setSetToDelete] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
@@ -51,12 +52,19 @@ const WorkoutDetails = function WorkoutDetails({
   const closeAction = function closeAction() {
     setAction(null);
     setEditingSet(null);
+    setSetToDelete(null);
     setDeleteError('');
   };
 
   const openSetForm = function openSetForm(set = null) {
     setEditingSet(set);
     setAction('set');
+  };
+
+  const startDeleteSet = function startDeleteSet(set) {
+    setSetToDelete(set);
+    setDeleteError('');
+    setAction('deleteSet');
   };
 
   const handleSaveWorkout = async function handleSaveWorkout(changes) {
@@ -103,7 +111,7 @@ const WorkoutDetails = function WorkoutDetails({
     }
   };
 
-  const handleDelete = async function handleDelete() {
+  const handleDeleteWorkout = async function handleDeleteWorkout() {
     if (isBusy) {
       return;
     }
@@ -114,6 +122,32 @@ const WorkoutDetails = function WorkoutDetails({
     try {
       await onDeleteWorkout(workoutId);
       onBack();
+    } catch (error) {
+      setDeleteError(error.message);
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  const handleDeleteSet = async function handleDeleteSet() {
+    if (isBusy || setToDelete === null) {
+      return;
+    }
+
+    const setId = setToDelete.id;
+
+    setDeleteError('');
+    setIsDeleting(true);
+
+    try {
+      await deleteSet(setId);
+
+      setWorkout((previousWorkout) => ({
+        ...previousWorkout,
+        sets: (previousWorkout.sets ?? []).filter((set) => set.id !== setId),
+      }));
+
+      closeAction();
     } catch (error) {
       setDeleteError(error.message);
     } finally {
@@ -174,7 +208,11 @@ const WorkoutDetails = function WorkoutDetails({
 
               {deleteError && <p role="alert">{deleteError}</p>}
 
-              <button type="button" onClick={handleDelete} disabled={isBusy}>
+              <button
+                type="button"
+                onClick={handleDeleteWorkout}
+                disabled={isBusy}
+              >
                 {isDeleting ? 'Deleting...' : 'Yes, delete'}
               </button>
 
@@ -206,6 +244,25 @@ const WorkoutDetails = function WorkoutDetails({
             />
           )}
 
+          {action === 'deleteSet' && setToDelete && (
+            <div aria-busy={isDeleting}>
+              <p>
+                Delete this {setToDelete.exercise} set? {setToDelete.weight} lb
+                × {setToDelete.reps} reps.
+              </p>
+
+              {deleteError && <p role="alert">{deleteError}</p>}
+
+              <button type="button" onClick={handleDeleteSet} disabled={isBusy}>
+                {isDeleting ? 'Deleting...' : 'Yes, delete set'}
+              </button>
+
+              <button type="button" onClick={closeAction} disabled={isBusy}>
+                Cancel
+              </button>
+            </div>
+          )}
+
           {sets.length === 0 ? (
             <p>No sets added yet.</p>
           ) : (
@@ -232,6 +289,14 @@ const WorkoutDetails = function WorkoutDetails({
                         disabled={isBusy || action !== null}
                       >
                         Edit
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => startDeleteSet(set)}
+                        disabled={isBusy || action !== null}
+                      >
+                        Delete
                       </button>
                     </td>
                   </tr>
