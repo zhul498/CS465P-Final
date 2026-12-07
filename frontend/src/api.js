@@ -62,6 +62,40 @@ const getExercises = function getExercises(signal) {
   return request('/api/exercises', { signal });
 };
 
+const createSet = function createSet(workoutId, { exerciseId, reps, weight }) {
+  return request(`/api/workouts/${workoutId}/sets`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      exercise_id: exerciseId,
+      reps,
+      weight,
+    }),
+  });
+};
+
+const updateSet = function updateSet(id, { exerciseId, reps, weight }) {
+  return request(`/api/sets/${id}`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      exercise_id: exerciseId,
+      reps,
+      weight,
+    }),
+  });
+};
+
+const deleteSet = function deleteSet(id) {
+  return request(`/api/sets/${id}`, {
+    method: 'DELETE',
+  });
+};
+
 export {
   getWorkouts,
   getWorkout,
@@ -69,4 +103,7 @@ export {
   createWorkout,
   updateWorkout,
   deleteWorkout,
+  createSet,
+  updateSet,
+  deleteSet,
 };
