@@ -157,7 +157,12 @@ const WorkoutDetails = function WorkoutDetails({
 
   return (
     <main>
-      <button type="button" onClick={onBack} disabled={isBusy}>
+      <button
+        className="back-button"
+        type="button"
+        onClick={onBack}
+        disabled={isBusy}
+      >
         Back to Workouts
       </button>
 
@@ -171,10 +176,10 @@ const WorkoutDetails = function WorkoutDetails({
 
           <time dateTime={workout.date}>{workout.date}</time>
 
-          <p>{workout.notes}</p>
+          <p className="workout-notes">{workout.notes}</p>
 
           {action === null && (
-            <div>
+            <div className="workout-actions">
               <button
                 type="button"
                 onClick={() => setAction('editWorkout')}
@@ -185,6 +190,7 @@ const WorkoutDetails = function WorkoutDetails({
 
               <button
                 type="button"
+                className="button-danger"
                 onClick={() => setAction('deleteWorkout')}
                 disabled={isBusy}
               >
@@ -203,13 +209,14 @@ const WorkoutDetails = function WorkoutDetails({
           )}
 
           {action === 'deleteWorkout' && (
-            <div aria-busy={isDeleting}>
+            <div className="confirmation" aria-busy={isDeleting}>
               <p>Delete this workout and all its sets?</p>
 
               {deleteError && <p role="alert">{deleteError}</p>}
 
               <button
                 type="button"
+                className="button-danger-filled"
                 onClick={handleDeleteWorkout}
                 disabled={isBusy}
               >
@@ -222,17 +229,20 @@ const WorkoutDetails = function WorkoutDetails({
             </div>
           )}
 
-          <h3>Exercises and Sets</h3>
+          <div className="section-heading">
+            <h3>Exercises and Sets</h3>
 
-          {action === null && (
-            <button
-              type="button"
-              onClick={() => openSetForm()}
-              disabled={isBusy}
-            >
-              Add Set
-            </button>
-          )}
+            {action === null && (
+              <button
+                type="button"
+                className="button-primary"
+                onClick={() => openSetForm()}
+                disabled={isBusy}
+              >
+                Add Set
+              </button>
+            )}
+          </div>
 
           {action === 'set' && (
             <Form
@@ -245,7 +255,7 @@ const WorkoutDetails = function WorkoutDetails({
           )}
 
           {action === 'deleteSet' && setToDelete && (
-            <div aria-busy={isDeleting}>
+            <div className="confirmation" aria-busy={isDeleting}>
               <p>
                 Delete this {setToDelete.exercise} set? {setToDelete.weight} lb
                 × {setToDelete.reps} reps.
@@ -253,7 +263,12 @@ const WorkoutDetails = function WorkoutDetails({
 
               {deleteError && <p role="alert">{deleteError}</p>}
 
-              <button type="button" onClick={handleDeleteSet} disabled={isBusy}>
+              <button
+                type="button"
+                className="button-danger-filled"
+                onClick={handleDeleteSet}
+                disabled={isBusy}
+              >
                 {isDeleting ? 'Deleting...' : 'Yes, delete set'}
               </button>
 
@@ -266,43 +281,54 @@ const WorkoutDetails = function WorkoutDetails({
           {sets.length === 0 ? (
             <p>No sets added yet.</p>
           ) : (
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">Exercise</th>
-                  <th scope="col">Weight (lb)</th>
-                  <th scope="col">Reps</th>
-                  <th scope="col">Actions</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {sets.map((set) => (
-                  <tr key={set.id}>
-                    <td>{set.exercise}</td>
-                    <td>{set.weight}</td>
-                    <td>{set.reps}</td>
-                    <td>
-                      <button
-                        type="button"
-                        onClick={() => openSetForm(set)}
-                        disabled={isBusy || action !== null}
-                      >
-                        Edit
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => startDeleteSet(set)}
-                        disabled={isBusy || action !== null}
-                      >
-                        Delete
-                      </button>
-                    </td>
+            <div
+              className="table-scroll"
+              role="region"
+              aria-label="Workout sets"
+              tabIndex={0}
+            >
+              <table className="sets-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Exercise</th>
+                    <th scope="col">Weight (lb)</th>
+                    <th scope="col">Reps</th>
+                    <th scope="col">Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+
+                <tbody>
+                  {sets.map((set) => (
+                    <tr key={set.id}>
+                      <th scope="row">{set.exercise}</th>
+                      <td>{set.weight}</td>
+                      <td>{set.reps}</td>
+                      <td>
+                        <div className="row-actions">
+                          <button
+                            type="button"
+                            className="button-small"
+                            onClick={() => openSetForm(set)}
+                            disabled={isBusy || action !== null}
+                          >
+                            Edit
+                          </button>
+
+                          <button
+                            type="button"
+                            className="button-small button-danger"
+                            onClick={() => startDeleteSet(set)}
+                            disabled={isBusy || action !== null}
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </>
       )}
