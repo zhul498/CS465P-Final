@@ -31,3 +31,17 @@ export const validateSet = function validateSet(body) {
   if (!Number.isFinite(pounds) || pounds < 0) return "weight must be a number of 0 or more";
   return null;
 };
+
+// Returns an error message string, or null if the exercise body is valid.
+export const validateExercise = function validateExercise(body) {
+  const { name, muscle_group: muscleGroup } = body ?? {};
+  if (typeof name !== "string" || !name.trim()) return "name is required";
+  if (name.trim().length > 50) return "name must be 50 characters or fewer";
+  if (muscleGroup != null && typeof muscleGroup !== "string") {
+    return "muscle_group must be text";
+  }
+  if (muscleGroup && muscleGroup.trim().length > 30) {
+    return "muscle_group must be 30 characters or fewer";
+  }
+  return null;
+};

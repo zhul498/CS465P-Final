@@ -26,6 +26,7 @@ and seeded with a few exercises.
 | PUT    | `/api/sets/:id`           | Update a set                 |
 | DELETE | `/api/sets/:id`           | Delete a set                 |
 | GET    | `/api/exercises`          | List exercises               |
+| POST   | `/api/exercises`          | Add a custom exercise        |
 | GET    | `/api/exercises/:id/progress` | Chart data + PR for a lift |
 
 Workout body: `{ "name": "Push Day", "date": "2026-11-16", "notes": "optional" }`
@@ -41,6 +42,10 @@ Bad reps, weight or `exercise_id`, or an exercise that doesn't exist, returns `4
 { "id": 1, "name": "Push Day", "date": "2026-11-16", "notes": "",
   "sets": [{ "id": 1, "exercise": "Bench Press", "exercise_id": 1, "weight": 135, "reps": 10 }] }
 ```
+
+Exercise body: `{ "name": "Romanian Deadlift", "muscle_group": "Legs" }` (`muscle_group` is optional).
+Adding one returns `201` with the new exercise (`{ "id": 6, "name": "Romanian Deadlift", "muscle_group": "Legs" }`).
+A missing or too-long name returns `400`; a name that already exists (any capitalization) returns `409`.
 
 `GET /api/exercises/:id/progress` returns one chart point per workout (oldest first) and the
 best set ever logged (heaviest weight, then most reps). `history` is `[]` and `record` is `null`
