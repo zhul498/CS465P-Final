@@ -1,37 +1,72 @@
-import { useState } from "react";
-import Workouts from "./template/Workouts";
-import Progress from "./template/Progress";
-
-const sampleWorkouts = [
-  {
-    id: 1,
-    name: "Push Day",
-    date: "2026-11-16",
-    notes: "Chest and shoulders",
-    sets: [
-      { id: 1, exercise: "Bench Press", weight: 135, reps: 10 },
-      { id: 2, exercise: "Bench Press", weight: 135, reps: 8 },
-      { id: 3, exercise: "Shoulder Press", weight: 50, reps: 10 },
-    ],
-  },
-  {
-    id: 2,
-    name: "Leg Day",
-    date: "2026-11-14",
-    notes: "Squats and leg press",
-    sets: [
-      { id: 4, exercise: "Squat", weight: 185, reps: 8 },
-      { id: 5, exercise: "Squat", weight: 185, reps: 6 },
-    ],
-  },
-];
+import { useEffect, useState } from 'react';
+import {
+  createWorkout,
+  deleteWorkout,
+  getWorkouts,
+  updateWorkout,
+} from './api';
+import Workouts from './template/Workouts';
+import Progress from './template/Progress';
+import './App.css';
 
 const App = function App() {
-  const [page, setPage] = useState("workouts");
-  const [workouts, setWorkouts] = useState(sampleWorkouts);
+  const [page, setPage] = useState('workouts');
+  const [workouts, setWorkouts] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
-  const addWorkout = function addWorkout(workout) {
-    setWorkouts((previousWorkouts) => [workout, ...previousWorkouts]);
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const loadWorkouts = async function loadWorkouts() {
+      try {
+        const savedWorkouts = await getWorkouts(controller.signal);
+
+        if (!controller.signal.aborted) {
+          setWorkouts(savedWorkouts);
+        }
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          setLoadError(error.message);
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    loadWorkouts();
+
+    return () => controller.abort();
+  }, []);
+
+  const addWorkout = async function addWorkout(workout) {
+    const savedWorkout = await createWorkout(workout);
+
+    setWorkouts((previousWorkouts) => [savedWorkout, ...previousWorkouts]);
+
+    return savedWorkout;
+  };
+
+  const editWorkout = async function editWorkout(id, changes) {
+    const savedWorkout = await updateWorkout(id, changes);
+
+    setWorkouts((previousWorkouts) =>
+      previousWorkouts.map((workout) =>
+        workout.id === id ? savedWorkout : workout,
+      ),
+    );
+
+    return savedWorkout;
+  };
+
+  const removeWorkout = async function removeWorkout(id) {
+    await deleteWorkout(id);
+
+    setWorkouts((previousWorkouts) =>
+      previousWorkouts.filter((workout) => workout.id !== id),
+    );
   };
 
   return (
@@ -41,18 +76,40 @@ const App = function App() {
         <p>Log your workouts and track your progress</p>
 
         <nav aria-label="Main navigation">
-          <button type="button" onClick={() => setPage("workouts")}>
+          <button type="button" onClick={() => setPage('workouts')}>
             Workouts
           </button>
 
-          <button type="button" onClick={() => setPage("progress")}>
+          <button type="button" onClick={() => setPage('progress')}>
             Progress
           </button>
         </nav>
       </header>
 
-      {page === "workouts" ? (
-        <Workouts workouts={workouts} onAddWorkout={addWorkout} />
+      {page === 'workouts' ? (
+        <>
+          {isLoading && (
+            <main>
+              <p role="status">Loading workouts...</p>
+            </main>
+          )}
+
+          {!isLoading && loadError && (
+            <main>
+              <p role="alert">{loadError}</p>
+              <p>Refresh the page to try again.</p>
+            </main>
+          )}
+
+          {!isLoading && !loadError && (
+            <Workouts
+              workouts={workouts}
+              onAddWorkout={addWorkout}
+              onUpdateWorkout={editWorkout}
+              onDeleteWorkout={removeWorkout}
+            />
+          )}
+        </>
       ) : (
         <Progress />
       )}
