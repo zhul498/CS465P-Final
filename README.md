@@ -48,7 +48,7 @@ npm start
 ```
 
 Open `http://localhost:3000`. Set `PORT` to use another port and `DB_PATH` to
-choose where the SQLite file goes (default `liftlog.db`).
+choose where the SQLite file goes (default `backend/liftlog.db`).
 
 ## Deploy (Render)
 
