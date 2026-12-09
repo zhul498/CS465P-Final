@@ -62,6 +62,23 @@ const getExercises = function getExercises(signal) {
   return request('/api/exercises', { signal });
 };
 
+const createExercise = function createExercise({ name, muscleGroup = '' }) {
+  return request('/api/exercises', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      name,
+      muscle_group: muscleGroup,
+    }),
+  });
+};
+
+const getProgress = function getProgress(id, signal) {
+  return request(`/api/exercises/${id}/progress`, { signal });
+};
+
 const createSet = function createSet(workoutId, { exerciseId, reps, weight }) {
   return request(`/api/workouts/${workoutId}/sets`, {
     method: 'POST',
@@ -100,6 +117,8 @@ export {
   getWorkouts,
   getWorkout,
   getExercises,
+  getProgress,
+  createExercise,
   createWorkout,
   updateWorkout,
   deleteWorkout,

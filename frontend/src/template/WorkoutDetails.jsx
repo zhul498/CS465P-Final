@@ -89,23 +89,44 @@ const WorkoutDetails = function WorkoutDetails({
       return;
     }
 
+    const submittedSets = Array.isArray(values) ? values : [values];
+    const savedSets = [];
+
     setIsSaving(true);
 
     try {
-      const savedSet = editingSet
-        ? await updateSet(editingSet.id, values)
-        : await createSet(workoutId, values);
+      if (editingSet) {
+        const savedSet = await updateSet(editingSet.id, submittedSets[0]);
 
-      setWorkout((previousWorkout) => ({
-        ...previousWorkout,
-        sets: editingSet
-          ? (previousWorkout.sets ?? []).map((set) =>
-              set.id === editingSet.id ? savedSet : set,
-            )
-          : [...(previousWorkout.sets ?? []), savedSet],
-      }));
+        setWorkout((previousWorkout) => ({
+          ...previousWorkout,
+          sets: (previousWorkout.sets ?? []).map((set) =>
+            set.id === editingSet.id ? savedSet : set,
+          ),
+        }));
+      } else {
+        await submittedSets.reduce(
+          (previousSave, setValues) =>
+            previousSave.then(async () => {
+              const savedSet = await createSet(workoutId, setValues);
+
+              savedSets.push(savedSet);
+
+              setWorkout((previousWorkout) => ({
+                ...previousWorkout,
+                sets: [...(previousWorkout.sets ?? []), savedSet],
+              }));
+            }),
+          Promise.resolve(),
+        );
+      }
 
       closeAction();
+    } catch (saveError) {
+      const error = new Error(saveError.message || 'Unable to save your sets');
+
+      error.savedCount = savedSets.length;
+      throw error;
     } finally {
       setIsSaving(false);
     }
@@ -239,7 +260,7 @@ const WorkoutDetails = function WorkoutDetails({
                 onClick={() => openSetForm()}
                 disabled={isBusy}
               >
-                Add Set
+                Add Sets
               </button>
             )}
           </div>
