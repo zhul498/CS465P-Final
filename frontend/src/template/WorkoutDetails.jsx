@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { createSet, deleteSet, getWorkout, updateSet } from '../api';
 import Form from './Form';
 import WorkoutForm from './WorkoutForm';
+import ExerciseSets from './ExerciseSets';
 
 const WorkoutDetails = function WorkoutDetails({
   workoutId,
@@ -299,58 +300,12 @@ const WorkoutDetails = function WorkoutDetails({
             </div>
           )}
 
-          {sets.length === 0 ? (
-            <p>No sets added yet.</p>
-          ) : (
-            <div
-              className="table-scroll"
-              role="region"
-              aria-label="Workout sets"
-              tabIndex={0}
-            >
-              <table className="sets-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Exercise</th>
-                    <th scope="col">Weight (lb)</th>
-                    <th scope="col">Reps</th>
-                    <th scope="col">Actions</th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {sets.map((set) => (
-                    <tr key={set.id}>
-                      <th scope="row">{set.exercise}</th>
-                      <td>{set.weight}</td>
-                      <td>{set.reps}</td>
-                      <td>
-                        <div className="row-actions">
-                          <button
-                            type="button"
-                            className="button-small"
-                            onClick={() => openSetForm(set)}
-                            disabled={isBusy || action !== null}
-                          >
-                            Edit
-                          </button>
-
-                          <button
-                            type="button"
-                            className="button-small button-danger"
-                            onClick={() => startDeleteSet(set)}
-                            disabled={isBusy || action !== null}
-                          >
-                            Delete
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+          <ExerciseSets
+            sets={sets}
+            onEdit={openSetForm}
+            onDelete={startDeleteSet}
+            disabled={isBusy || action !== null}
+          />
         </>
       )}
     </main>
