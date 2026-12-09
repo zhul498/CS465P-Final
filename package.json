@@ -1,0 +1,13 @@
+{
+  "name": "liftlog",
+  "private": true,
+  "description": "LiftLog: Express + SQLite API that also serves the built React frontend",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "build": "npm ci --prefix backend && npm ci --prefix frontend --include=dev && npm run build --prefix frontend",
+    "start": "node backend/src/server.js",
+    "test": "npm test --prefix backend"
+  }
+}
