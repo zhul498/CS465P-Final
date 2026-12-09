@@ -71,48 +71,64 @@ const App = function App() {
 
   return (
     <>
-      <header>
-        <h1>LiftLog</h1>
-        <p>Log your workouts and track your progress</p>
+      <header className="site-header">
+        <div className="header-inner">
+          <div className="brand">
+            <h1>
+              Lift<span>Log</span>
+            </h1>
+            <p>Log your workouts and track your progress</p>
+          </div>
 
-        <nav aria-label="Main navigation">
-          <button type="button" onClick={() => setPage('workouts')}>
-            Workouts
-          </button>
+          <nav className="site-nav" aria-label="Main navigation">
+            <button
+              type="button"
+              aria-current={page === 'workouts' ? 'page' : undefined}
+              onClick={() => setPage('workouts')}
+            >
+              Workouts
+            </button>
 
-          <button type="button" onClick={() => setPage('progress')}>
-            Progress
-          </button>
-        </nav>
+            <button
+              type="button"
+              aria-current={page === 'progress' ? 'page' : undefined}
+              onClick={() => setPage('progress')}
+            >
+              Progress
+            </button>
+          </nav>
+        </div>
       </header>
 
-      {page === 'workouts' ? (
-        <>
-          {isLoading && (
-            <main>
-              <p role="status">Loading workouts...</p>
-            </main>
-          )}
+      <div className="app-content">
+        {page === 'workouts' ? (
+          <>
+            {isLoading && (
+              <main>
+                <p role="status">Loading workouts...</p>
+              </main>
+            )}
 
-          {!isLoading && loadError && (
-            <main>
-              <p role="alert">{loadError}</p>
-              <p>Refresh the page to try again.</p>
-            </main>
-          )}
+            {!isLoading && loadError && (
+              <main>
+                <p role="alert">{loadError}</p>
+                <p>Refresh the page to try again.</p>
+              </main>
+            )}
 
-          {!isLoading && !loadError && (
-            <Workouts
-              workouts={workouts}
-              onAddWorkout={addWorkout}
-              onUpdateWorkout={editWorkout}
-              onDeleteWorkout={removeWorkout}
-            />
-          )}
-        </>
-      ) : (
-        <Progress />
-      )}
+            {!isLoading && !loadError && (
+              <Workouts
+                workouts={workouts}
+                onAddWorkout={addWorkout}
+                onUpdateWorkout={editWorkout}
+                onDeleteWorkout={removeWorkout}
+              />
+            )}
+          </>
+        ) : (
+          <Progress />
+        )}
+      </div>
     </>
   );
 };

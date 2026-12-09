@@ -1,6 +1,14 @@
 import { useEffect, useState } from 'react';
 import { getExercises } from '../api';
 
+const createRow = function createRow(set = null) {
+  return {
+    id: crypto.randomUUID(),
+    weight: String(set?.weight ?? ''),
+    reps: String(set?.reps ?? ''),
+  };
+};
+
 const Form = function Form({
   initialSet = null,
   onSave,
@@ -10,10 +18,12 @@ const Form = function Form({
   const [exerciseId, setExerciseId] = useState(
     String(initialSet?.exercise_id ?? ''),
   );
-  const [reps, setReps] = useState(String(initialSet?.reps ?? ''));
-  const [weight, setWeight] = useState(String(initialSet?.weight ?? ''));
+  const [rows, setRows] = useState(() =>
+    initialSet
+      ? [createRow(initialSet)]
+      : Array.from({ length: 3 }, () => createRow()),
+  );
   const [error, setError] = useState('');
-
   const [exercises, setExercises] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -22,7 +32,9 @@ const Form = function Form({
   const fieldsDisabled =
     isSaving || isLoading || Boolean(loadError) || exercises.length === 0;
 
-  const submitLabel = initialSet ? 'Save Changes' : 'Add Set';
+  const submitLabel = initialSet
+    ? 'Save Changes'
+    : `Save ${rows.length} ${rows.length === 1 ? 'Set' : 'Sets'}`;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -56,6 +68,29 @@ const Form = function Form({
     setRetryCount((previousCount) => previousCount + 1);
   };
 
+  const updateRow = function updateRow(id, field, value) {
+    setRows((previousRows) =>
+      previousRows.map((row) =>
+        row.id === id ? { ...row, [field]: value } : row,
+      ),
+    );
+  };
+
+  const addRow = function addRow() {
+    setRows((previousRows) => [
+      ...previousRows,
+      createRow(previousRows[previousRows.length - 1]),
+    ]);
+  };
+
+  const removeRow = function removeRow(id) {
+    setRows((previousRows) =>
+      previousRows.length > 1
+        ? previousRows.filter((row) => row.id !== id)
+        : previousRows,
+    );
+  };
+
   const handleSubmit = async function handleSubmit(event) {
     event.preventDefault();
 
@@ -66,36 +101,59 @@ const Form = function Form({
     setError('');
 
     const selectedId = Number(exerciseId);
-    const repCount = Number(reps);
-    const pounds = Number(weight);
 
     if (
       !Number.isSafeInteger(selectedId) ||
       selectedId < 1 ||
       !exercises.some((exercise) => exercise.id === selectedId)
     ) {
-      setError('Please select an exercise.');
+      setError('Please select an exercise');
       return;
     }
 
-    if (!Number.isSafeInteger(repCount) || repCount < 1) {
-      setError('Reps must be a whole number of 1 or more.');
+    const invalidReps = rows.findIndex((row) => {
+      const count = Number(row.reps);
+
+      return !Number.isSafeInteger(count) || count < 1;
+    });
+
+    if (invalidReps !== -1) {
+      setError(
+        `Set ${invalidReps + 1}: reps must be a whole number of 1 or more`,
+      );
       return;
     }
 
-    if (!weight.trim() || !Number.isFinite(pounds) || pounds < 0) {
-      setError('Enter a weight of 0 or more. Use 0 for bodyweight sets.');
+    const invalidWeight = rows.findIndex((row) => {
+      const pounds = Number(row.weight);
+
+      return !row.weight.trim() || !Number.isFinite(pounds) || pounds < 0;
+    });
+
+    if (invalidWeight !== -1) {
+      setError(`Set ${invalidWeight + 1}: enter a weight of 0 or more`);
       return;
     }
+
+    const values = rows.map((row) => ({
+      exerciseId: selectedId,
+      weight: Number(row.weight),
+      reps: Number(row.reps),
+    }));
 
     try {
-      await onSave({
-        exerciseId: selectedId,
-        reps: repCount,
-        weight: pounds,
-      });
+      await onSave(initialSet ? values[0] : values);
     } catch (saveError) {
-      setError(saveError.message);
+      const savedCount = saveError.savedCount ?? 0;
+
+      if (!initialSet && savedCount > 0) {
+        setRows((previousRows) => previousRows.slice(savedCount));
+        setError(
+          `${savedCount} ${savedCount === 1 ? 'set' : 'sets'} saved before the error — ${saveError.message}`,
+        );
+      } else {
+        setError(saveError.message);
+      }
     }
   };
 
@@ -105,9 +163,9 @@ const Form = function Form({
       aria-labelledby="set-form-title"
       aria-busy={isSaving || isLoading}
     >
-      <h3 id="set-form-title">{initialSet ? 'Edit Set' : 'Add Set'}</h3>
+      <h3 id="set-form-title">{initialSet ? 'Edit Set' : 'Add Sets'}</h3>
 
-      {isLoading && <p role="status">Loading exercises...</p>}
+      {isLoading && <p role="status">Loading exercises</p>}
 
       {loadError && (
         <div>
@@ -120,7 +178,7 @@ const Form = function Form({
       )}
 
       {!isLoading && !loadError && exercises.length === 0 && (
-        <p>No exercises available yet.</p>
+        <p>No exercises available yet</p>
       )}
 
       <div>
@@ -143,48 +201,96 @@ const Form = function Form({
         </select>
       </div>
 
-      <div>
-        <label htmlFor="set-weight">Weight (lb)</label>
+      <div
+        className="table-scroll"
+        role="region"
+        aria-label="Sets to save"
+        tabIndex={0}
+      >
+        <table className="sets-table">
+          <thead>
+            <tr>
+              <th scope="col">Set</th>
+              <th scope="col">Weight (lb)</th>
+              <th scope="col">Reps</th>
+              {!initialSet && <th scope="col">Actions</th>}
+            </tr>
+          </thead>
 
-        <input
-          id="set-weight"
-          type="number"
-          min="0"
-          step="any"
-          value={weight}
-          onChange={(event) => setWeight(event.target.value)}
-          aria-describedby="set-weight-help"
-          disabled={fieldsDisabled}
-          required
-        />
+          <tbody>
+            {rows.map((row, index) => (
+              <tr key={row.id}>
+                <th scope="row">Set {index + 1}</th>
 
-        <p id="set-weight-help">Use 0 for bodyweight sets.</p>
+                <td>
+                  <input
+                    type="number"
+                    min="0"
+                    step="any"
+                    value={row.weight}
+                    aria-label={`Set ${index + 1} weight in pounds`}
+                    aria-describedby="set-weight-help"
+                    onChange={(event) =>
+                      updateRow(row.id, 'weight', event.target.value)
+                    }
+                    disabled={fieldsDisabled}
+                    required
+                  />
+                </td>
+
+                <td>
+                  <input
+                    type="number"
+                    min="1"
+                    step="1"
+                    value={row.reps}
+                    aria-label={`Set ${index + 1} reps`}
+                    onChange={(event) =>
+                      updateRow(row.id, 'reps', event.target.value)
+                    }
+                    disabled={fieldsDisabled}
+                    required
+                  />
+                </td>
+
+                {!initialSet && (
+                  <td>
+                    <button
+                      type="button"
+                      className="button-small button-danger"
+                      aria-label={`Remove set ${index + 1}`}
+                      onClick={() => removeRow(row.id)}
+                      disabled={fieldsDisabled || rows.length === 1}
+                    >
+                      Remove
+                    </button>
+                  </td>
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
 
-      <div>
-        <label htmlFor="set-reps">Reps</label>
-
-        <input
-          id="set-reps"
-          type="number"
-          min="1"
-          step="1"
-          value={reps}
-          onChange={(event) => setReps(event.target.value)}
-          disabled={fieldsDisabled}
-          required
-        />
-      </div>
+      <p id="set-weight-help">Use 0 for bodyweight sets</p>
 
       {error && <p role="alert">{error}</p>}
 
-      <button type="submit" disabled={fieldsDisabled}>
-        {isSaving ? 'Saving...' : submitLabel}
-      </button>
+      <div className="row-actions" style={{ flexWrap: 'wrap' }}>
+        {!initialSet && (
+          <button type="button" onClick={addRow} disabled={fieldsDisabled}>
+            Add Another Set
+          </button>
+        )}
 
-      <button type="button" onClick={onCancel} disabled={isSaving}>
-        Cancel
-      </button>
+        <button type="submit" disabled={fieldsDisabled}>
+          {isSaving ? 'Saving' : submitLabel}
+        </button>
+
+        <button type="button" onClick={onCancel} disabled={isSaving}>
+          Cancel
+        </button>
+      </div>
     </form>
   );
 };

@@ -68,15 +68,18 @@ const Workouts = function Workouts({
 
   return (
     <main>
-      <h2>My Workouts</h2>
+      <div className="page-heading">
+        <h2>My Workouts</h2>
 
-      <button
-        type="button"
-        onClick={openNewWorkout}
-        disabled={isSaving || showForm}
-      >
-        New Workout
-      </button>
+        <button
+          type="button"
+          className="button-primary"
+          onClick={openNewWorkout}
+          disabled={isSaving || showForm}
+        >
+          New Workout
+        </button>
+      </div>
 
       {showForm && (
         <WorkoutForm
@@ -92,7 +95,7 @@ const Workouts = function Workouts({
 
       {workouts.length > 0 && (
         <>
-          <section aria-label="Workout filters">
+          <section className="workout-filters" aria-label="Workout filters">
             <div>
               <label htmlFor="workout-search">Search workouts</label>
 
@@ -129,9 +132,9 @@ const Workouts = function Workouts({
             <p>No workouts match your search.</p>
           )}
 
-          <div>
+          <div className="workout-list">
             {visibleWorkouts.map((workout) => (
-              <article key={workout.id}>
+              <article className="workout-card" key={workout.id}>
                 <h3>
                   <button
                     type="button"
