@@ -6,7 +6,7 @@ your personal record.
 
 Final project for CS465P at Portland State University.
 
-- **Live app:** _URL goes here once it's deployed on Render_
+- **Live app:** https://cs465p-final.onrender.com/
 - **Repo:** https://github.com/zhul498/CS465P-Final
 
 ## Who built what
