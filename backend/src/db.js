@@ -1,6 +1,18 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import Database from "better-sqlite3";
 
-const db = new Database(process.env.DB_PATH ?? "liftlog.db");
+// Default to backend/liftlog.db no matter which folder the server is started from.
+const defaultPath = fileURLToPath(new URL("../liftlog.db", import.meta.url));
+const dbPath = process.env.DB_PATH ?? defaultPath;
+
+// Make sure the folder for the database file exists (e.g. DB_PATH=data/liftlog.db on a fresh host).
+if (dbPath !== ":memory:") {
+  fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+}
+
+const db = new Database(dbPath);
 db.pragma("foreign_keys = ON");
 
 db.exec(`
@@ -27,6 +39,7 @@ db.exec(`
 `);
 
 // Seed a few common lifts so the exercise list isn't empty on first run.
+// This runs on every start, so a host that wipes the database gets them back.
 const seed = db.prepare(
   "INSERT OR IGNORE INTO exercises (name, muscle_group) VALUES (?, ?)",
 );
