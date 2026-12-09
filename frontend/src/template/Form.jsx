@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { getExercises } from '../api';
+import ExerciseForm from './ExerciseForm';
 
 const createRow = function createRow(set = null) {
   return {
@@ -28,9 +29,12 @@ const Form = function Form({
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [retryCount, setRetryCount] = useState(0);
+  const [showExerciseForm, setShowExerciseForm] = useState(false);
+  const [notice, setNotice] = useState('');
+  const addExerciseButtonRef = useRef(null);
 
-  const fieldsDisabled =
-    isSaving || isLoading || Boolean(loadError) || exercises.length === 0;
+  const exerciseActionsDisabled = isSaving || isLoading || Boolean(loadError);
+  const fieldsDisabled = exerciseActionsDisabled || exercises.length === 0;
 
   const submitLabel = initialSet
     ? 'Save Changes'
@@ -61,6 +65,34 @@ const Form = function Form({
 
     return () => controller.abort();
   }, [retryCount]);
+
+  useEffect(() => {
+    if (!showExerciseForm) {
+      addExerciseButtonRef.current?.focus();
+    }
+  }, [showExerciseForm]);
+
+  const openExerciseForm = function openExerciseForm() {
+    setNotice('');
+    setError('');
+    setShowExerciseForm(true);
+  };
+
+  const closeExerciseForm = function closeExerciseForm() {
+    setShowExerciseForm(false);
+  };
+
+  const handleExerciseCreated = function handleExerciseCreated(exercise) {
+    setExercises((previousExercises) =>
+      [...previousExercises, exercise].sort((first, second) =>
+        first.name.localeCompare(second.name),
+      ),
+    );
+    setExerciseId(String(exercise.id));
+    setError('');
+    setNotice(`${exercise.name} added and selected`);
+    closeExerciseForm();
+  };
 
   const retryExercises = function retryExercises() {
     setLoadError('');
@@ -157,6 +189,15 @@ const Form = function Form({
     }
   };
 
+  if (showExerciseForm) {
+    return (
+      <ExerciseForm
+        onCreated={handleExerciseCreated}
+        onCancel={closeExerciseForm}
+      />
+    );
+  }
+
   return (
     <form
       onSubmit={handleSubmit}
@@ -199,7 +240,21 @@ const Form = function Form({
             </option>
           ))}
         </select>
+
+        <div className="row-actions" style={{ marginTop: '12px' }}>
+          <button
+            ref={addExerciseButtonRef}
+            type="button"
+            className="button-small"
+            onClick={openExerciseForm}
+            disabled={exerciseActionsDisabled}
+          >
+            Add Exercise
+          </button>
+        </div>
       </div>
+
+      {notice && <p role="status">{notice}</p>}
 
       <div
         className="table-scroll"
