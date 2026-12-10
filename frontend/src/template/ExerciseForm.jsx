@@ -9,16 +9,19 @@ const ExerciseForm = function ExerciseForm({ onCreated, onCancel }) {
   const nameInputRef = useRef(null);
 
   useEffect(() => {
+    // Focus the first field when the inline form opens for keyboard users.
     nameInputRef.current?.focus();
   }, []);
 
   const handleSubmit = async function handleSubmit(event) {
     event.preventDefault();
 
+    // Ignore duplicate submits while a create request is in flight.
     if (isSaving) {
       return;
     }
 
+    // Trim before validating limits and saving so whitespace-only names are rejected consistently.
     const trimmedName = name.trim();
     const trimmedGroup = muscleGroup.trim();
 
@@ -39,6 +42,7 @@ const ExerciseForm = function ExerciseForm({ onCreated, onCancel }) {
       return;
     }
 
+    // Only close through onCreated after the API returns the saved exercise record.
     setIsSaving(true);
 
     try {

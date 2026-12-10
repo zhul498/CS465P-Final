@@ -4,6 +4,8 @@ const ExerciseSets = function ExerciseSets({
   onDelete,
   disabled = false,
 }) {
+  // Group by exercise while preserving the original order of groups and each group's sets.
+  // This lets the detail view stay compact without changing the order sets were logged.
   const groups = sets.reduce((result, set) => {
     if (!result.has(set.exercise_id)) {
       result.set(set.exercise_id, {

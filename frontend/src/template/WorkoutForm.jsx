@@ -6,6 +6,7 @@ const WorkoutForm = function WorkoutForm({
   onCancel,
   isSaving = false,
 }) {
+  // Keep edits local until onSave succeeds; a rejected request leaves the user's entries in place.
   const [name, setName] = useState(initialWorkout?.name ?? '');
   const [date, setDate] = useState(initialWorkout?.date ?? '');
   const [notes, setNotes] = useState(initialWorkout?.notes ?? '');
@@ -27,6 +28,8 @@ const WorkoutForm = function WorkoutForm({
       return;
     }
 
+    // Date inputs are strings; validate the real calendar date before sending it unchanged to the API.
+    // Parse in UTC and round-trip to avoid local-time shifts and reject normalized invalid dates.
     const workoutDate = new Date(`${date}T00:00:00Z`);
 
     if (

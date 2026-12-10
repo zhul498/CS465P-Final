@@ -2,7 +2,7 @@
 
 React and Vite frontend for logging workouts, managing sets, and tracking progress
 
-## Current features
+## Features
 
 - Create, view, edit, and delete workouts
 - Search workouts by name or notes and sort by date
@@ -14,9 +14,6 @@ React and Vite frontend for logging workouts, managing sets, and tracking progre
 - Expand workout history to see set counts and volume
 - Show loading, error, and empty states
 - Use a responsive black and yellow layout
-
-The frontend connects to the backend API for workouts, exercises, sets, and progress
-Workout and set data is stored in SQLite by the backend and stays available after refreshing the browser
 
 ## Run locally
 
@@ -63,13 +60,6 @@ Select an exercise to load its saved workout history
 | [Vite](https://vite.dev/)            | Development server and production build  |
 | [Chart.js](https://www.chartjs.org/) | Workout progress chart                   |
 | [ESLint](https://eslint.org/)        | Frontend code checks                     |
-
-## Planned work
-
-Add a form for creating custom exercises in a separate PR
-
-The backend route and createExercise API helper already exist
-The frontend currently lets users select exercises from the saved list
 
 ## Frontend documentation
 

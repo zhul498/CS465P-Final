@@ -17,9 +17,11 @@ const Progress = function Progress() {
   const [exerciseRetry, setExerciseRetry] = useState(0);
   const [progressRetry, setProgressRetry] = useState(0);
 
+  // One response supplies the selected exercise, its personal record, and per-workout history.
   const progress = progressState.data;
 
   useEffect(() => {
+    // Load the exercise catalog separately from history so each request can fail and retry independently.
     const controller = new AbortController();
 
     getExercises(controller.signal)
@@ -42,6 +44,7 @@ const Progress = function Progress() {
   }, [exerciseRetry]);
 
   useEffect(() => {
+    // Changing exercises aborts the old request so a late response cannot replace current data.
     if (!selectedExerciseId) {
       return undefined;
     }
@@ -71,6 +74,7 @@ const Progress = function Progress() {
     const id = event.target.value;
 
     setSelectedExerciseId(id);
+    // Clear the previous exercise's record and chart while the new selection loads.
     setProgressState({
       data: null,
       loading: Boolean(id),
@@ -88,6 +92,7 @@ const Progress = function Progress() {
     setProgressRetry((previousCount) => previousCount + 1);
   };
 
+  // The graph and expandable table share one history result: a visual trend plus exact values.
   return (
     <main>
       <h2>Progress & Personal Records</h2>

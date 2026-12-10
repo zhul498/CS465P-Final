@@ -9,13 +9,18 @@ import Workouts from './template/Workouts';
 import Progress from './template/Progress';
 import './App.css';
 
+// Suggested 15-20 minute walkthrough: app/API flow (3 min), workout list/forms (4),
+// workout details and sets, including partial saves (6), progress/chart (4), then recap (1–3).
 const App = function App() {
+  // App owns navigation and the canonical workout list; child views report changes through callbacks.
+  // This keeps list data alive when switching pages and gives details the same up-to-date records.
   const [page, setPage] = useState('workouts');
   const [workouts, setWorkouts] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
 
   useEffect(() => {
+    // Load once at startup. Abort on unmount and guard state updates if the request settles during cleanup.
     const controller = new AbortController();
 
     const loadWorkouts = async function loadWorkouts() {
@@ -41,6 +46,7 @@ const App = function App() {
     return () => controller.abort();
   }, []);
 
+  // Keep the shared list in sync only after the server confirms each mutation (server-first updates).
   const addWorkout = async function addWorkout(workout) {
     const savedWorkout = await createWorkout(workout);
 
@@ -69,6 +75,7 @@ const App = function App() {
     );
   };
 
+  // The header stays mounted while this switch replaces only the main page content.
   return (
     <>
       <header className="site-header">

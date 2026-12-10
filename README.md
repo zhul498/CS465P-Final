@@ -11,10 +11,10 @@ Final project for CS465P at Portland State University.
 
 ## Who built what
 
-| Person    | Part                                                              |
-| --------- | ----------------------------------------------------------------- |
-| Lian Zhu  | Backend: Express + SQLite REST API, tests, deployment setup       |
-| Roy Doan  | Frontend: React + Vite pages, forms, styling, progress chart      |
+| Person   | Part                                                         |
+| -------- | ------------------------------------------------------------ |
+| Lian Zhu | Backend: Express + SQLite REST API, tests, deployment setup  |
+| Roy Doan | Frontend: React + Vite pages, forms, styling, progress chart |
 
 More detail on each part is in [backend/README.md](backend/README.md) and the
 frontend README.
@@ -30,6 +30,7 @@ frontend README.
   personal record and per-workout volume
 - Input is checked on both the frontend and the backend, and the API returns
   clear `400` / `404` / `409` errors
+- Create custom exercises with a name and optional muscle group
 
 ## Tech stack
 
@@ -98,36 +99,36 @@ npm run lint --prefix frontend
 
 ## Root scripts
 
-| Script          | What it does                                                        |
-| --------------- | ------------------------------------------------------------------- |
+| Script          | What it does                                                                        |
+| --------------- | ----------------------------------------------------------------------------------- |
 | `npm run build` | Installs backend and frontend packages and builds the frontend into `frontend/dist` |
-| `npm start`     | Starts the Express server, which serves the API and `frontend/dist` |
-| `npm test`      | Runs the backend tests                                              |
+| `npm start`     | Starts the Express server, which serves the API and `frontend/dist`                 |
+| `npm test`      | Runs the backend tests                                                              |
 
 ## Environment variables
 
-| Name      | Default              | What it does                       |
-| --------- | -------------------- | ---------------------------------- |
-| `PORT`    | `3000`               | Port the server listens on         |
-| `DB_PATH` | `backend/liftlog.db` | Where the SQLite file is stored    |
+| Name      | Default              | What it does                    |
+| --------- | -------------------- | ------------------------------- |
+| `PORT`    | `3000`               | Port the server listens on      |
+| `DB_PATH` | `backend/liftlog.db` | Where the SQLite file is stored |
 
 ## REST API
 
 All routes are under `/api` and send and receive JSON.
 
-| Method | Route                         | What it does                        |
-| ------ | ----------------------------- | ----------------------------------- |
-| GET    | `/api/health`                 | Health check, returns `{ "ok": true }` |
-| GET    | `/api/workouts`               | List workouts (newest first)        |
-| POST   | `/api/workouts`               | Create a workout                    |
-| GET    | `/api/workouts/:id`           | One workout with its sets           |
-| PUT    | `/api/workouts/:id`           | Update a workout                    |
-| DELETE | `/api/workouts/:id`           | Delete a workout and its sets       |
-| POST   | `/api/workouts/:id/sets`      | Add a set to a workout              |
-| PUT    | `/api/sets/:id`               | Update a set                        |
-| DELETE | `/api/sets/:id`               | Delete a set                        |
-| GET    | `/api/exercises`              | List exercises                      |
-| POST   | `/api/exercises`              | Add a custom exercise               |
+| Method | Route                         | What it does                                    |
+| ------ | ----------------------------- | ----------------------------------------------- |
+| GET    | `/api/health`                 | Health check, returns `{ "ok": true }`          |
+| GET    | `/api/workouts`               | List workouts (newest first)                    |
+| POST   | `/api/workouts`               | Create a workout                                |
+| GET    | `/api/workouts/:id`           | One workout with its sets                       |
+| PUT    | `/api/workouts/:id`           | Update a workout                                |
+| DELETE | `/api/workouts/:id`           | Delete a workout and its sets                   |
+| POST   | `/api/workouts/:id/sets`      | Add a set to a workout                          |
+| PUT    | `/api/sets/:id`               | Update a set                                    |
+| DELETE | `/api/sets/:id`               | Delete a set                                    |
+| GET    | `/api/exercises`              | List exercises                                  |
+| POST   | `/api/exercises`              | Add a custom exercise                           |
 | GET    | `/api/exercises/:id/progress` | Chart data and personal record for one exercise |
 
 Request bodies, response shapes and error codes are in
@@ -149,12 +150,12 @@ The starter exercises are added back automatically every time it starts.
 
 ## Outside libraries
 
-| Library | Used for |
-| ------- | -------- |
-| [Express](https://expressjs.com/) | Backend web server and routing |
-| [better-sqlite3](https://github.com/WiseLibs/better-sqlite3) | SQLite database driver |
-| [cors](https://github.com/expressjs/cors) | Lets the Vite dev server call the API from another port |
-| [React](https://react.dev/) | Frontend UI |
-| [Vite](https://vite.dev/) + [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react) | Frontend dev server and build |
-| [Chart.js](https://www.chartjs.org/) | Progress chart |
-| [ESLint](https://eslint.org/) (with react-hooks and react-refresh plugins) | Frontend linting |
+| Library                                                                                         | Used for                                                |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| [Express](https://expressjs.com/)                                                               | Backend web server and routing                          |
+| [better-sqlite3](https://github.com/WiseLibs/better-sqlite3)                                    | SQLite database driver                                  |
+| [cors](https://github.com/expressjs/cors)                                                       | Lets the Vite dev server call the API from another port |
+| [React](https://react.dev/)                                                                     | Frontend UI                                             |
+| [Vite](https://vite.dev/) + [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react) | Frontend dev server and build                           |
+| [Chart.js](https://www.chartjs.org/)                                                            | Progress chart                                          |
+| [ESLint](https://eslint.org/) (with react-hooks and react-refresh plugins)                      | Frontend linting                                        |
