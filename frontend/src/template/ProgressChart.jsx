@@ -5,7 +5,7 @@ const ProgressChart = function ProgressChart({ history, exerciseName }) {
   const canvasRef = useRef(null);
 
   useEffect(() => {
-    // Chart.js owns the canvas; destroy each instance before data changes or the component unmounts.
+    // Destroy the chart before data changes or the component unmounts.
     if (!canvasRef.current || history.length === 0) {
       return undefined;
     }
@@ -13,7 +13,7 @@ const ProgressChart = function ProgressChart({ history, exerciseName }) {
     const chart = new Chart(canvasRef.current, {
       type: 'line',
       data: {
-        // Each point is that workout's top weight; matching labels keep the trend chronological.
+        // Each point is that workout's top weight.
         labels: history.map((workout) => workout.date),
         datasets: [
           {
@@ -49,7 +49,7 @@ const ProgressChart = function ProgressChart({ history, exerciseName }) {
             padding: 12,
             callbacks: {
               label: (context) => {
-                // The data index links the chart point back to its full workout record.
+                // Use the point index to look up its workout details.
                 const workout = history[context.dataIndex];
 
                 return `${workout.weight} lb × ${workout.reps} reps`;

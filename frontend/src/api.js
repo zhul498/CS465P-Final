@@ -1,15 +1,14 @@
-// Shared transport gives every caller the same contract: parsed data on success, null for 204,
-// and an Error for failed requests or malformed successful responses.
+// Normalize API responses and errors for every caller.
 const request = async function request(url, options = {}) {
   const response = await fetch(url, options);
 
-  // DELETE endpoints may return 204 with no body; other successful responses must be JSON.
+  // DELETE may return 204 without a JSON body.
   if (response.status === 204) {
     return null;
   }
 
   const data = await response.json().catch((error) => {
-    // Do not turn a cancelled fetch into a malformed-response error.
+    // Preserve cancellation errors instead of treating them as parse failures.
     if (error.name === 'AbortError') {
       throw error;
     }
@@ -66,7 +65,7 @@ const getExercises = function getExercises(signal) {
   return request('/api/exercises', { signal });
 };
 
-// Convert relationship fields to the API's snake_case once here, not separately in each form.
+// Convert relationship fields to the API's snake_case here.
 const createExercise = function createExercise({ name, muscleGroup = '' }) {
   return request('/api/exercises', {
     method: 'POST',
@@ -118,7 +117,6 @@ const deleteSet = function deleteSet(id) {
   });
 };
 
-// Each wrapper names one endpoint so components do not need to know fetch URLs or HTTP methods.
 export {
   getWorkouts,
   getWorkout,

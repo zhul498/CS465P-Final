@@ -3,7 +3,7 @@ import { getExercises } from '../api';
 import ExerciseForm from './ExerciseForm';
 
 const createRow = function createRow(set = null) {
-  // Stable IDs keep React inputs attached to the right set when rows are removed.
+  // Stable IDs keep inputs attached to the right row after removals.
   return {
     id: crypto.randomUUID(),
     weight: String(set?.weight ?? ''),
@@ -20,7 +20,7 @@ const Form = function Form({
   const [exerciseId, setExerciseId] = useState(
     String(initialSet?.exercise_id ?? ''),
   );
-  // Editing starts with one existing set; a new batch starts with three blank rows.
+  // Edit starts with one row; a new entry starts with three.
   const [rows, setRows] = useState(() =>
     initialSet
       ? [createRow(initialSet)]
@@ -35,7 +35,7 @@ const Form = function Form({
   const [notice, setNotice] = useState('');
   const addExerciseButtonRef = useRef(null);
 
-  // Loading, saving, and catalog errors control which fields can be used at each point.
+  // Disable fields during loading, errors, or saves.
   const exerciseActionsDisabled = isSaving || isLoading || Boolean(loadError);
   const fieldsDisabled = exerciseActionsDisabled || exercises.length === 0;
 
@@ -44,7 +44,7 @@ const Form = function Form({
     : `Save ${rows.length} ${rows.length === 1 ? 'Set' : 'Sets'}`;
 
   useEffect(() => {
-    // Load the exercise catalog for the selector; retryCount reruns this effect after an error.
+    // retryCount reruns the catalog request; cleanup aborts it when the form closes.
     const controller = new AbortController();
 
     const loadExercises = async function loadExercises() {
@@ -87,7 +87,7 @@ const Form = function Form({
   };
 
   const handleExerciseCreated = function handleExerciseCreated(exercise) {
-    // Add the server-created exercise locally and select it so the user can keep logging sets.
+    // Add the saved exercise and select it immediately.
     setExercises((previousExercises) =>
       [...previousExercises, exercise].sort((first, second) =>
         first.name.localeCompare(second.name),
@@ -114,7 +114,7 @@ const Form = function Form({
   };
 
   const addRow = function addRow() {
-    // Reuse the previous row's values as a convenience, but give the new row its own ID.
+    // Copy prior values but give the new row its own ID.
     setRows((previousRows) => [
       ...previousRows,
       createRow(previousRows[previousRows.length - 1]),
@@ -122,7 +122,7 @@ const Form = function Form({
   };
 
   const removeRow = function removeRow(id) {
-    // Keep at least one row, so the batch form always has a set to submit.
+    // Keep at least one row in the batch.
     setRows((previousRows) =>
       previousRows.length > 1
         ? previousRows.filter((row) => row.id !== id)
@@ -139,7 +139,7 @@ const Form = function Form({
 
     setError('');
 
-    // Inputs arrive as strings; validate IDs and numeric ranges before building the API payload.
+    // Validate IDs and numeric ranges before converting input strings.
     const selectedId = Number(exerciseId);
 
     if (
@@ -175,7 +175,7 @@ const Form = function Form({
       return;
     }
 
-    // Convert controlled input strings to numbers only after every row passes validation.
+    // Convert strings to numbers only after validation.
     const values = rows.map((row) => ({
       exerciseId: selectedId,
       weight: Number(row.weight),
@@ -183,13 +183,13 @@ const Form = function Form({
     }));
 
     try {
-      // Editing sends one object; creating sends the full row array for sequential persistence.
+      // Edit sends one object; create sends all rows.
       await onSave(initialSet ? values[0] : values);
     } catch (saveError) {
       const savedCount = saveError.savedCount ?? 0;
 
       if (!initialSet && savedCount > 0) {
-        // Earlier requests may have succeeded; keep only failed and unattempted rows editable.
+        // Keep failed and unattempted rows after a partial save.
         setRows((previousRows) => previousRows.slice(savedCount));
         setError(
           `${savedCount} ${savedCount === 1 ? 'set' : 'sets'} saved before the error — ${saveError.message}`,
@@ -201,7 +201,7 @@ const Form = function Form({
   };
 
   if (showExerciseForm) {
-    // Swap in the exercise subform without resetting this form's draft rows.
+    // Add an exercise without discarding the set draft.
     return (
       <ExerciseForm
         onCreated={handleExerciseCreated}

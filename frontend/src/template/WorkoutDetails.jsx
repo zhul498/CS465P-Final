@@ -21,13 +21,13 @@ const WorkoutDetails = function WorkoutDetails({
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
 
-  // action selects the active editor or confirmation; target records hold the set being edited/deleted.
-  // Prevent overlapping mutations and use server-confirmed results to update this local detail view.
+  // action selects the editor or confirmation; target state identifies the affected set.
+  // isBusy prevents overlapping mutations.
   const isBusy = isSaving || isDeleting;
   const sets = workout?.sets ?? [];
 
   useEffect(() => {
-    // The workout ID can change when navigating; cancel reads for the previous detail view.
+    // Cancel the fetch when navigating to another workout.
     const controller = new AbortController();
 
     const loadWorkout = async function loadWorkout() {
@@ -93,7 +93,7 @@ const WorkoutDetails = function WorkoutDetails({
       return;
     }
 
-    // Normalize single-set edits and multi-set creation so the rest of the handler shares one path.
+    // Normalize single edits and batch creates into one array.
     const submittedSets = Array.isArray(values) ? values : [values];
     const savedSets = [];
 
@@ -110,7 +110,7 @@ const WorkoutDetails = function WorkoutDetails({
           ),
         }));
       } else {
-        // Sequential saves let failures report partial success; append each confirmed set immediately.
+        // Save sequentially so mid-batch failures have an accurate saved count.
         await submittedSets.reduce(
           (previousSave, setValues) =>
             previousSave.then(async () => {
@@ -131,7 +131,7 @@ const WorkoutDetails = function WorkoutDetails({
     } catch (saveError) {
       const error = new Error(saveError.message || 'Unable to save your sets');
 
-      // Form uses this count to retain only rows that failed or were never attempted.
+      // Let the form preserve rows that failed or were not attempted.
       error.savedCount = savedSets.length;
       throw error;
     } finally {
@@ -164,7 +164,7 @@ const WorkoutDetails = function WorkoutDetails({
 
     const setId = setToDelete.id;
 
-    // Confirm with the server first; only then remove the set from the displayed workout.
+    // Remove the set locally only after the server confirms deletion.
     setDeleteError('');
     setIsDeleting(true);
 

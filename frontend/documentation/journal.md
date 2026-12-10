@@ -42,10 +42,10 @@
 
 ## December 8, 2026
 
-- Styling update
-- Connected the Progress page to the backend with Chart.js
-- Added support for entering and saving multiple sets at once
-- Updated the README
-- Added a custom exercise form and automatically select the exercise after saving
-- Grouped sets by exercise with expandable rows and a set count
-- Ran frontend lint and build successfully
+- Styling update.
+- Connected the Progress page to the backend with Chart.js.
+- Added support for entering and saving multiple sets at once.
+- Updated the README.
+- Added a custom exercise form and automatically select the exercise after saving.
+- Grouped sets by exercise with expandable rows and a set count.
+- Ran frontend lint and build successfully.
